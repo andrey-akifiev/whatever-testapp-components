@@ -27,12 +27,21 @@ jobs:
     name: Build and pack
     runs-on: [self-hosted, macOS]
     steps:
+      # actions/checkout creates a SHA-1 repository, then fetches. This
+      # repository is SHA-256, so clone it and let Git use the server format.
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # This repository uses SHA-256. Checkout otherwise fetches the
-          # commit id, and GitHub rejects that fetch for SHA-256 repositories.
-          ref: ${{ github.ref_name }}
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dest="${RUNNER_TEMP}/src"
+          rm -rf "${dest}"
+          git -c "http.extraheader=AUTHORIZATION: bearer ${TOKEN}" \
+            clone --depth 1 --branch "${GITHUB_REF_NAME}" \
+            "https://github.com/${GITHUB_REPOSITORY}.git" \
+            "${dest}"
+          rsync -a --delete "${dest}/" "${GITHUB_WORKSPACE}/"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
