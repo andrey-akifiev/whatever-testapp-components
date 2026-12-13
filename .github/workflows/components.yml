@@ -29,6 +29,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # This repository uses SHA-256. Checkout otherwise fetches the
+          # commit id, and GitHub rejects that fetch for SHA-256 repositories.
+          ref: ${{ github.ref_name }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
