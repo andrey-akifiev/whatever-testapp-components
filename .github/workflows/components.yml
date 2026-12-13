@@ -37,7 +37,11 @@ jobs:
           set -euo pipefail
           dest="${RUNNER_TEMP}/src"
           rm -rf "${dest}"
-          git -c "http.extraheader=AUTHORIZATION: bearer ${TOKEN}" \
+          basic="$(printf 'x-access-token:%s' "${TOKEN}" | base64 | tr -d '\n')"
+          # credential.helper= skips the macOS keychain so only this token is sent.
+          git \
+            -c credential.helper= \
+            -c "http.extraheader=AUTHORIZATION: basic ${basic}" \
             clone --depth 1 --branch "${GITHUB_REF_NAME}" \
             "https://github.com/${GITHUB_REPOSITORY}.git" \
             "${dest}"
