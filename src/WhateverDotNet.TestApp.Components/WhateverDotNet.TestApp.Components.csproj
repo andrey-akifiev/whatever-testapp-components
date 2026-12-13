@@ -19,7 +19,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageReleaseNotes>First preview of the shared WPF component library.</PackageReleaseNotes>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <RepositoryUrl>https://github.com/andrey-akifiev/WhateverDotNet.TestApp.Components</RepositoryUrl>
+    <RepositoryUrl>https://github.com/andrey-akifiev/whatever-testapp-components</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <Version>0.1.0-preview.1</Version>

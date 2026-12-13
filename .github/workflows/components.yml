@@ -1,0 +1,70 @@
+name: Components
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the packed NuGet package to GitHub Packages
+        type: boolean
+        default: true
+  push:
+    branches:
+      - main
+    paths:
+      - src/WhateverDotNet.TestApp.Components/**
+      - .github/workflows/components.yml
+
+concurrency:
+  group: components-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Build and pack
+    runs-on: [self-hosted, macOS]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Pack
+        run: >
+          dotnet pack
+          src/WhateverDotNet.TestApp.Components/WhateverDotNet.TestApp.Components.csproj
+          --configuration Release
+          -p:EnableWindowsTargeting=true
+          --output ${{ runner.temp }}/nupkg
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: components-nupkg
+          path: ${{ runner.temp }}/nupkg/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish NuGet package
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: [self-hosted, macOS]
+    steps:
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: components-nupkg
+          path: nupkg
+
+      - name: Push to GitHub Packages
+        run: >
+          dotnet nuget push "./nupkg/*.nupkg"
+          --source https://nuget.pkg.github.com/andrey-akifiev/index.json
+          --api-key ${{ secrets.GITHUB_TOKEN }}
+          --skip-duplicate
